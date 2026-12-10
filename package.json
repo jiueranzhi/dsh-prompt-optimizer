@@ -1,0 +1,77 @@
+{
+  "name": "dsh-prompt-optimizer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "description": "Optimize prompts with the models already configured in DSH. Works on DSH desktop and DSH Go.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-connection"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "提示词优化",
+      "en": "Prompt optimizer"
+    },
+    "icon": "sparkle",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open-optimizer",
+          "label": "提示词优化",
+          "icon": "sparkle",
+          "effect": {
+            "type": "open",
+            "page": "panel:optimizer"
+          }
+        }
+      ],
+      "panels": [
+        {
+          "id": "optimizer",
+          "title": "提示词优化",
+          "icon": "sparkle",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}
