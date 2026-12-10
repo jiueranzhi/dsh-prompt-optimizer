@@ -31,11 +31,13 @@ test('panel is registered with a v2 form view', () => {
   const ctx = fakeCtx()
   createGoPanel(ctx)
   assert.equal(ctx.panel.id, PANEL_ID)
-  const view = ctx.panel.options.view()
+  const view = ctx.panel.options.view(scope)
   assert.equal(view.v, 2)
   const form = view.children.find(child => child.type === 'form')
   assert.equal(form.submit, 'optimize')
   assert.equal(form.children.filter(child => child.type === 'textField').length, 1)
+  const selects = form.children.filter(child => child.type === 'select')
+  assert.deepEqual(selects.map(child => child.onChange ?? null), ['provider-change', null])
 })
 
 test('data emits a snapshot and loads route options', async () => {
@@ -85,6 +87,36 @@ test('provider-change swaps the model list and keeps a valid selection', async (
   assert.equal(last.form.model, 'm2a')
   assert.equal(effects[0].type, 'patch')
   assert.equal(effects[1].type, 'refresh')
+})
+
+test('provider-change accepts the raw string and { value } payload shapes', async () => {
+  for (const payload of ['p2', { value: 'p2' }, { value: { value: 'p2' } }, { values: { 'data.form.provider': 'p2' } }, { value: { values: { 'data.form.provider': 'p2' } } }]) {
+    const ctx = fakeCtx()
+    const llm = ctx.get('llm')
+    llm.listProviders = () => [{ id: 'p1', name: 'P1' }, { id: 'p2', name: 'P2' }]
+    llm.listModels = async id => id === 'p2' ? [{ id: 'm2', name: 'M2' }] : [{ id: 'm1', name: 'M1' }]
+    createGoPanel(ctx)
+    const seen = []
+    ctx.panel.options.data(scope, snapshot => seen.push(snapshot))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    ctx.panel.options.actions['provider-change'](scope, { value: payload })
+    const last = seen[seen.length - 1]
+    assert.equal(last.form.provider, 'p2', JSON.stringify(payload))
+    assert.deepEqual(last.modelOptions.map(option => option.value), ['m2'])
+    assert.equal(last.form.model, 'm2')
+  }
+})
+
+test('view binds both selects to the data snapshot', async () => {
+  const ctx = fakeCtx()
+  createGoPanel(ctx)
+  const form = ctx.panel.options.view(scope).children.find(child => child.type === 'form')
+  const selects = form.children.filter(child => child.type === 'select')
+  assert.deepEqual(selects.map(child => child.options.$), ['data.providerOptions', 'data.modelOptions'])
+  assert.equal(selects[0].onChange, 'provider-change')
+  assert.equal(selects[0].bind, 'data.form.provider')
+  assert.equal(selects[1].bind, 'data.form.model')
 })
 
 test('optimize action refuses an empty prompt without calling the model', async () => {
