@@ -75,3 +75,11 @@ test('promptFor keeps JSON-escaped user text and the mode template', () => {
   assert.ok(basic.user.includes('a \\"quoted\\" line'))
   assert.notEqual(promptFor('professional', 'x').system, basic.system)
 })
+
+test('normalizeOutput unwraps JSON envelopes and code fences', async () => {
+  const { normalizeOutput } = await import('../lib/engine.js')
+  assert.equal(normalizeOutput('  plain text  '), 'plain text')
+  assert.equal(normalizeOutput('```text\n优化后的提示词\n```'), '优化后的提示词')
+  assert.equal(normalizeOutput('{"optimizedPrompt":"提取出来的提示词"}'), '提取出来的提示词')
+  assert.equal(normalizeOutput('{"other":1}'), '{"other":1}')
+})
