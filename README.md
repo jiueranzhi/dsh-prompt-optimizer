@@ -12,15 +12,24 @@
 
 ### 桌面版
 
-在 DSH 的插件管理器中选择「从本地安装」，指向本目录（或打包后的 `.tgz`）。手动方式等价于在桌面 profile 中加入 link 依赖：
+在 DSH 的插件管理器中选择「从本地安装」，指向本目录（或打包后的 `.tgz`）。也可以直接运行安装脚本（先 `--dry` 预览改动）：
+
+```bash
+node scripts/install.mjs --dry
+node scripts/install.mjs
+```
+
+脚本会向 `~/.dsh/profiles/desktop/package.json` 写入 link 依赖并把包名加入 `dsh.profile.bundles`，然后在 profile 目录执行 `pnpm install`；之后重启 DSH 桌面端。
+
+手动方式等价于：
 
 ```json
 // ~/.dsh/profiles/desktop/package.json
-"dependencies": { "local-dsh-prompt-optimizer": "link:E:/workspace/dsh-prompt-optimizer" },
-"dsh": { "profile": { "bundles": [ "...", "local-dsh-prompt-optimizer" ] } }
+"dependencies": { "dsh-prompt-optimizer": "link:E:/workspace/dsh-prompt-optimizer" },
+"dsh": { "profile": { "bundles": [ "...", "dsh-prompt-optimizer" ] } }
 ```
 
-然后在 profile 目录执行 `pnpm install`，重启引擎。安装后：设置 → 提示词优化。
+安装后：设置 → 提示词优化。卸载：`node scripts/install.mjs --uninstall` 后再执行一次 `pnpm install`。
 
 ### DSH Go
 
@@ -38,6 +47,8 @@
 ```bash
 node --test test/
 ```
+
+本仓库还包含 prompt-optimizer 上游应用在本机的部署记录与启动脚本，见 `deployment/`。
 
 - `lib/engine.js`：模板、路由解析、流式调用与截断处理。
 - `lib/desktop.js`：宿主 RPC 路由 `/api/dsh-prompt-optimizer/invoke` 与工具注册。
