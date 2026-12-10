@@ -64,7 +64,9 @@ test('optimize action patches the panel result', async () => {
   ctx.panel.options.data(scope, snapshot => seen.push(snapshot))
   await new Promise(resolve => setTimeout(resolve, 0))
   await new Promise(resolve => setTimeout(resolve, 0))
-  await ctx.panel.options.actions.optimize(scope, { value: { values: { 'data.form.prompt': 'hello', 'data.form.mode': 'professional', 'data.form.provider': 'p1', 'data.form.model': 'm1' } } })
+  const outcome = await ctx.panel.options.actions.optimize(scope, { value: { values: { 'data.form.prompt': 'hello', 'data.form.mode': 'professional', 'data.form.provider': 'p1', 'data.form.model': 'm1' } } })
+  assert.equal(outcome.pending.label, '优化中…')
+  await outcome.result(new AbortController().signal)
   const last = seen[seen.length - 1]
   assert.equal(last.result, 'polished')
   assert.match(last.status, /优化完成/)
